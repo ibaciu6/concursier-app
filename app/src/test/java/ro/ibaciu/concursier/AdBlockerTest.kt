@@ -11,5 +11,9 @@ fun main() {
     check(!AdBlocker.isBlocked("www.concursier.ro"))
     check(!AdBlocker.isBlocked("example.com"))
     check(!AdBlocker.isBlocked(null))
+    // Cosmetic: first-party PUBLICITATE banner + fixed Newsletter tab.
+    check(AdBlocker.cosmeticJs.contains("publicitate"))
+    check(AdBlocker.cosmeticJs.contains("newsletter"))
+    check(AdBlocker.cosmeticJs.contains("MutationObserver"))
     println("AdBlockerTest OK")
 }
