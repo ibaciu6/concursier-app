@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.3] - 2026-12-26
+- Start by default on free contests (/concurs-gratis) with the
+  "altele" platform filter applied once at app start (real checkbox
+  clicked in-page; deep links unchanged, filter stays user-changeable).
+
 ## [0.1.2] - 2026-12-26
 - Fix white external contest pages (ASUS/Gleam): organizer/entry main-frame links (incl. target=_blank) open in the browser where cookies/popups work; concursier.ro stays in-app adblocked. Allowlist gleam.io + 2performant.com, which the blocklist was killing.
 

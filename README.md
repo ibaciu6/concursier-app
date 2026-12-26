@@ -5,7 +5,8 @@ WebView + domain adblock (same ~97k list as rss-player-app) + cosmetic
 hiding of ad slots. concursier.ro stays in-app so blocking applies;
 external organizer/entry links open in the browser (cookies, popups,
 Gleam forms break in-app). File chooser kept for receipt uploads.
-Links to concursier.ro open in the app.
+Links to concursier.ro open in the app. Starts on free contests
+(/concurs-gratis) with the "altele" platform filter applied once.
 
 Not affiliated with Concursier. Personal use only.
 

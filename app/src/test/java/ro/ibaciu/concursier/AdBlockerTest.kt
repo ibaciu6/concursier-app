@@ -23,6 +23,16 @@ fun main() {
     check(!NavPolicy.openExternal("https", "www.asus.com", isMainFrame = false)) {
         "subframe embeds stay"
     }
+    // Default start: free contests page, altele filter once.
+    check(NavPolicy.START_URL == "https://concursier.ro/concurs-gratis")
+    check(NavPolicy.isFreeContestsPage(NavPolicy.START_URL))
+    check(NavPolicy.isFreeContestsPage("https://concursier.ro/concurs-gratis/"))
+    check(NavPolicy.isFreeContestsPage("https://www.concursier.ro/concurs-gratis?x=1"))
+    check(!NavPolicy.isFreeContestsPage("https://concursier.ro/"))
+    check(!NavPolicy.isFreeContestsPage("https://concursier.ro/concurs-gratis/instagram"))
+    check(!NavPolicy.isFreeContestsPage(null))
+    check(NavPolicy.defaultFilterJs.contains("altele"))
+    check(NavPolicy.defaultFilterJs.contains("checkbox"))
     check(!NavPolicy.isInternalHost("evilconcursier.ro"))
     check(!NavPolicy.isInternalHost("concursier.ro.evil.com"))
     check(!AdBlocker.isBlocked("example.com"))

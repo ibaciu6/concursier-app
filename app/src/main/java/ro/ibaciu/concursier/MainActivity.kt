@@ -23,6 +23,10 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    // Apply the altele filter once, on a plain app start only:
+    // deep links keep their exact page, and the user can change
+    // the filter afterwards without it being forced back.
+    private var pendingDefaultFilter = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,6 +83,12 @@ class MainActivity : Activity() {
 
                 override fun onPageFinished(view: WebView, url: String) {
                     view.evaluateJavascript(AdBlocker.cosmeticJs, null)
+                    if (pendingDefaultFilter &&
+                        NavPolicy.isFreeContestsPage(url)
+                    ) {
+                        pendingDefaultFilter = false
+                        view.evaluateJavascript(NavPolicy.defaultFilterJs, null)
+                    }
                 }
             }
             webChromeClient = object : WebChromeClient() {
@@ -161,6 +171,7 @@ class MainActivity : Activity() {
         setContentView(root)
 
         if (savedInstanceState == null) {
+            pendingDefaultFilter = intent?.dataString == null
             webView.loadUrl(intent?.dataString ?: HOME)
         } else {
             webView.restoreState(savedInstanceState)
@@ -195,7 +206,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val HOME = "https://concursier.ro/"
+        // Start on free contests, altele filter applied once.
+        const val HOME = NavPolicy.START_URL
         const val FILE_CHOOSER = 1001
     }
 }
