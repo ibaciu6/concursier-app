@@ -9,7 +9,12 @@ object AdBlocker {
     @Volatile private var domains: Set<String> = emptySet()
 
     // First-party / functional hosts never blocked, even if listed.
-    private val allowSuffixes = listOf("concursier.ro")
+    // gleam.io = contest entry platform (ASUS campaign form),
+    // 2performant.com = affiliate redirect to organizer pages.
+    // Both are in the blocklist and caused white external pages;
+    // external main-frame links now open in the browser (NavPolicy),
+    // this keeps embedded/redirected loads working as a fallback.
+    private val allowSuffixes = listOf("concursier.ro", "gleam.io", "2performant.com")
 
     fun load(input: InputStream) {
         val set = HashSet<String>(100_000)

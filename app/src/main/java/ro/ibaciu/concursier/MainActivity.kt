@@ -40,8 +40,11 @@ class MainActivity : Activity() {
                 databaseEnabled = true
                 cacheMode = WebSettings.LOAD_DEFAULT
                 mediaPlaybackRequiresUserGesture = true
-                setSupportMultipleWindows(false)
-                javaScriptCanOpenWindowsAutomatically = false
+                // Multiple windows ON only so onCreateWindow can route
+                // target=_blank organizer links to the browser instead
+                // of dropping them / showing a white page.
+                setSupportMultipleWindows(true)
+                javaScriptCanOpenWindowsAutomatically = true
                 userAgentString = userAgentString.replace("; wv", "")
             }
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
@@ -61,15 +64,17 @@ class MainActivity : Activity() {
                     view: WebView, request: WebResourceRequest
                 ): Boolean {
                     val url = request.url
-                    return when (url.scheme) {
-                        "http", "https" -> false // stay in-app, adblock applies
-                        else -> {
-                            runCatching {
-                                startActivity(Intent(Intent.ACTION_VIEW, url))
-                            }
-                            true
-                        }
-                    }
+                    if (!NavPolicy.openExternal(
+                            url.scheme, url.host, request.isForMainFrame
+                        )
+                    ) return false // concursier.ro: stay in-app, adblock applies
+                    // Organizer/entry page: browser, where cookies,
+                    // popups and Gleam/affiliate hosts work. If no
+                    // browser handles it, fall back to loading in-app.
+                    return runCatching {
+                        startActivity(Intent(Intent.ACTION_VIEW, url))
+                        true
+                    }.getOrDefault(false)
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
@@ -77,6 +82,39 @@ class MainActivity : Activity() {
                 }
             }
             webChromeClient = object : WebChromeClient() {
+                override fun onCreateWindow(
+                    view: WebView, isDialog: Boolean,
+                    isUserGesture: Boolean, resultMsg: android.os.Message
+                ): Boolean {
+                    // target=_blank / window.open: capture the URL in a
+                    // throwaway WebView, then route it like a normal
+                    // navigation (external -> browser, internal -> here).
+                    val popup = WebView(view.context)
+                    popup.webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
+                            v: WebView, request: WebResourceRequest
+                        ): Boolean {
+                            val url = request.url
+                            if (NavPolicy.openExternal(
+                                    url.scheme, url.host, isMainFrame = true
+                                )
+                            ) {
+                                runCatching {
+                                    startActivity(Intent(Intent.ACTION_VIEW, url))
+                                }.onFailure { webView.loadUrl(url.toString()) }
+                            } else {
+                                webView.loadUrl(url.toString())
+                            }
+                            popup.destroy()
+                            return true
+                        }
+                    }
+                    val transport = resultMsg.obj as WebView.WebViewTransport
+                    transport.webView = popup
+                    resultMsg.sendToTarget()
+                    return true
+                }
+
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
                     progressBar.progress = newProgress
                     progressBar.visibility =

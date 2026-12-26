@@ -2,8 +2,9 @@
 
 Android wrapper for https://concursier.ro without ads.
 WebView + domain adblock (same ~97k list as rss-player-app) + cosmetic
-hiding of ad slots. External https links stay in-app so blocking applies;
-tel/mailto/etc open externally. File chooser kept for receipt uploads.
+hiding of ad slots. concursier.ro stays in-app so blocking applies;
+external organizer/entry links open in the browser (cookies, popups,
+Gleam forms break in-app). File chooser kept for receipt uploads.
 Links to concursier.ro open in the app.
 
 Not affiliated with Concursier. Personal use only.

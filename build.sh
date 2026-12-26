@@ -40,6 +40,7 @@ echo "== kotlin =="
 "$KOTLINC" -classpath "$ANDROID_JAR" -jvm-target 17 \
   -d "$OUT/classes.jar" \
   app/src/main/java/ro/ibaciu/concursier/AdBlocker.kt \
+  app/src/main/java/ro/ibaciu/concursier/NavPolicy.kt \
   app/src/main/java/ro/ibaciu/concursier/MainActivity.kt
 
 echo "== dex =="
